@@ -16,7 +16,7 @@ On a machine with an NVIDIA GPU (a free Colab runtime works, see `colab.ipynb`):
     python -m bench.run --check-references   # the checkers accept correct solutions
     GEMINI_API_KEY=... python -m bench.run --trials 5
 
-Gemini is the default (`gemini-3.8-flash`, through its OpenAI-compatible API). For
+Gemini is the default (`gemini-3.5-flash-lite`, through its OpenAI-compatible API). For
 OpenAI models: `--provider openai --model MODEL` with `OPENAI_API_KEY`.
 An interrupted run resumes from `results/runs.jsonl`.
 

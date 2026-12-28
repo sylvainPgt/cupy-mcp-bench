@@ -32,7 +32,7 @@ MAX_TURNS = 8
 PROVIDERS = {
     "gemini": ("GEMINI_API_KEY",
                "https://generativelanguage.googleapis.com/v1beta/openai/",
-               "gemini-3.8-flash"),
+               "gemini-3.5-flash-lite"),
     "openai": ("OPENAI_API_KEY", None, None),
 }
 
