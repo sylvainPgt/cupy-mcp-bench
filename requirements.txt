@@ -1,0 +1,6 @@
+mcp>=2,<3
+openai
+numpy
+scipy
+pytest
+# GPU package: Colab already ships it. Elsewhere: cupy-cuda12x (or cupy-cuda13x)
