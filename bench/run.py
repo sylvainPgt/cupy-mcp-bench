@@ -13,6 +13,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 import tempfile
 from collections import defaultdict
 from pathlib import Path
@@ -59,6 +60,21 @@ def run_candidate(task_name: str, code: str) -> dict:
     return json.loads(lines[-1][8:])
 
 
+def ask(llm, **request):
+    """One API call. Waits out rate limits and says so, instead of staying silent."""
+    from openai import APIConnectionError, InternalServerError, RateLimitError
+
+    for attempt in range(8):
+        try:
+            return llm.chat.completions.create(**request)
+        except (RateLimitError, InternalServerError, APIConnectionError) as error:
+            if attempt == 7:
+                raise
+            wait = min(15 * (attempt + 1), 60)
+            print(f"  waiting {wait}s: {type(error).__name__}: {str(error)[:300]}", flush=True)
+            time.sleep(wait)
+
+
 async def generate(llm, model: str, prompt: str, mcp_client=None) -> tuple[str, dict]:
     """One attempt. With an MCP client, the model may call the server's tools."""
     tools = []
@@ -72,7 +88,7 @@ async def generate(llm, model: str, prompt: str, mcp_client=None) -> tuple[str, 
     stats = {"tool_calls": 0, "input_tokens": 0, "output_tokens": 0}
     for _ in range(MAX_TURNS):
         extra = {"tools": tools} if tools else {}
-        reply = llm.chat.completions.create(model=model, messages=messages, **extra)
+        reply = ask(llm, model=model, messages=messages, **extra)
         stats["input_tokens"] += reply.usage.prompt_tokens
         stats["output_tokens"] += reply.usage.completion_tokens
         message = reply.choices[0].message
@@ -83,6 +99,7 @@ async def generate(llm, model: str, prompt: str, mcp_client=None) -> tuple[str, 
         messages.append(message.model_dump(exclude_none=True))
         for call in message.tool_calls:
             stats["tool_calls"] += 1
+            print(f"  tool: {call.function.name} {call.function.arguments}", flush=True)
             answer = await mcp_client.call_tool(
                 call.function.name, json.loads(call.function.arguments or "{}")
             )
@@ -98,8 +115,8 @@ def make_llm(provider: str):
     from openai import OpenAI
 
     key_name, base_url, _ = PROVIDERS[provider]
-    # Free tiers are rate limited: let the SDK wait and retry.
-    return OpenAI(api_key=os.environ[key_name], base_url=base_url, max_retries=8)
+    # Retries are handled in ask(), so that waiting is visible.
+    return OpenAI(api_key=os.environ[key_name], base_url=base_url, max_retries=0, timeout=120)
 
 
 def load_rows(path: Path, model: str) -> list[dict]:
