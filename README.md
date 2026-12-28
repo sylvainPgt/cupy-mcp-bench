@@ -12,7 +12,7 @@ Does giving an LLM the right documentation tool make its GPU math code work more
 
 On a machine with an NVIDIA GPU (a free Colab runtime works, see `colab.ipynb`):
 
-    pip install -r requirements.txt "cupy-cuda12x>=14"
+    pip install -r requirements.txt "cupy-cuda13x>=14"
     python -m bench.run --check-references   # the checkers accept correct solutions
     GEMINI_API_KEY=... python -m bench.run --trials 5
 

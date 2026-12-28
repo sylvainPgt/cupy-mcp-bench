@@ -24,7 +24,7 @@ def _package_dir(dotted: str) -> Path:
     root, *rest = dotted.split(".")
     spec = importlib.util.find_spec(root)  # locates the package without importing it
     if spec is None:
-        raise RuntimeError(f"{root} is not installed (pip install cupy-cuda12x)")
+        raise RuntimeError(f"{root} is not installed (pip install cupy-cuda13x)")
     return Path(spec.submodule_search_locations[0]).joinpath(*rest)
 
 

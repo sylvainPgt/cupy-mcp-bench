@@ -3,4 +3,4 @@ openai
 numpy
 scipy
 pytest
-# GPU package: Colab already ships it. Elsewhere: cupy-cuda12x (or cupy-cuda13x)
+# GPU package, installed separately: cupy-cuda13x (or cupy-cuda12x on CUDA 12)
